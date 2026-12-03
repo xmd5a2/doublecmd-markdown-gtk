@@ -8,6 +8,9 @@ The plugin is written in C, uses GTK2 directly and bundles the
 [md4c](https://github.com/mity/md4c) parser. It needs neither Qt nor Rust, and no
 external libraries at runtime.
 
+> **AI disclosure:** this project was made with AI assistance. The code, tests
+> and documentation were produced with the help of an AI assistant.
+
 ## Features
 
 - headings, paragraphs, lists (including nested and ordered ones), quotes and
