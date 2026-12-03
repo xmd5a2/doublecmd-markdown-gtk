@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out the tagged commit
+        uses: actions/checkout@v4
+
+      - name: Install GTK2 development files
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk2.0-dev
+
+      - name: Build the plugin
+        run: make -j"$(nproc)"
+
+      - name: Prepare artifacts
+        run: |
+          strip --strip-unneeded build/markdown-wlx-gtk2.wlx
+          cp build/markdown-wlx-gtk2.wlx .
+          sha256sum markdown-wlx-gtk2.wlx > SHA256SUMS
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            markdown-wlx-gtk2.wlx SHA256SUMS \
+            --title "${GITHUB_REF_NAME}" \
+            --notes "Markdown viewer (WLX) plugin for the GTK2 build of Double Commander on Linux.
+
+          Prebuilt for x86_64. Install it with \`make install\`, or copy
+          \`markdown-wlx-gtk2.wlx\` to \`~/.local/share/doublecmd/plugins/markdown-gtk/\`
+          and add it in *Settings → Options → Plugins → Viewer plugins (WLX)*.
+          Press \`F3\` on a \`.md\` file to open the formatted preview."
